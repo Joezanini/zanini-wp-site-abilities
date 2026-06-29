@@ -29,12 +29,19 @@ Follow these steps in order. Each step should take about 1–2 minutes.
 
 ### Step 2: Install this plugin
 
+**Option A — Upload in WordPress Admin (recommended)**
+
+1. Open [Releases](https://github.com/Joezanini/zanini-wp-site-abilities/releases) and download **`zanini-site-abilities-X.Y.Z.zip`** (the release asset, not "Source code").
+2. In **WordPress Admin → Plugins → Add New → Upload Plugin**, choose that ZIP and click **Install Now**.
+
+Do **not** upload GitHub's auto-generated "Source code" archive — it uses a nested folder layout WordPress cannot install.
+
+**Option B — Git clone**
+
 ```bash
 cd /path/to/wordpress/wp-content/plugins
 git clone https://github.com/Joezanini/zanini-wp-site-abilities.git zanini-site-abilities
 ```
-
-Or download a release ZIP and extract it as `wp-content/plugins/zanini-site-abilities/`.
 
 ### Step 3: Activate Zanini Site Abilities
 

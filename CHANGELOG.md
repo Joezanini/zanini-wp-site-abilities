@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.1] - 2026-06-29
+
+### Fixed
+
+- Flattened repository layout so plugin files live at repo root (WordPress-compatible).
+- Added `scripts/build-plugin-zip.sh` to produce an installable release ZIP (`zanini-site-abilities/` at zip root).
+
 ## [1.0.0] - 2026-06-29
 
 ### Added

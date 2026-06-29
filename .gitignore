@@ -10,3 +10,4 @@ Thumbs.db
 *.swp
 *.tmp
 composer.lock
+/dist/
