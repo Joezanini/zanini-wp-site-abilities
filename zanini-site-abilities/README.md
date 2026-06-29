@@ -1,0 +1,140 @@
+# Zanini Site Abilities
+
+WordPress plugin that registers site-management **abilities** (WordPress 6.9 [Abilities API](https://make.wordpress.org/core/2025/11/10/abilities-api-in-wordpress-6-9/)) and exposes them as MCP tools for AI agents to inventory and remediate zaninisoftware.com audit findings.
+
+## Prerequisites
+
+- WordPress **6.9+** (Abilities API in core)
+- PHP **8.1+**
+- [MCP Adapter](https://github.com/WordPress/mcp-adapter) plugin installed and active
+- WordPress **Application Password** for the agent user (`edit_posts`, `upload_files`, `manage_options` as needed)
+- Audit baseline from site optimization feature (`audit-findings.json`)
+
+## Table of Contents
+
+- [Setup Steps](#setup-steps)
+- [MCP Tools](#mcp-tools)
+- [Troubleshooting](#troubleshooting)
+- [Development](#development)
+
+## Setup Steps
+
+Follow these steps in order. Each step should take about 1–2 minutes.
+
+### Step 1: Install the MCP Adapter plugin
+
+1. Download or clone [WordPress/mcp-adapter](https://github.com/WordPress/mcp-adapter).
+2. Copy the plugin folder to `wp-content/plugins/` on your WordPress site.
+3. In **WordPress Admin → Plugins**, activate **MCP Adapter**.
+
+### Step 2: Install this plugin
+
+```bash
+cd /path/to/wordpress/wp-content/plugins
+git clone https://github.com/Joezanini/zanini-wp-site-abilities.git zanini-site-abilities
+```
+
+Or download a release ZIP and extract it as `wp-content/plugins/zanini-site-abilities/`.
+
+### Step 3: Activate Zanini Site Abilities
+
+1. Open **WordPress Admin → Plugins**.
+2. Find **Zanini Site Abilities** and click **Activate**.
+3. If activation fails, confirm WordPress is **6.9+** and MCP Adapter is active.
+
+### Step 4: Create an Application Password
+
+1. Go to **Users → Profile** (or your admin user profile).
+2. Scroll to **Application Passwords**.
+3. Enter a name (e.g. `cursor-mcp`) and click **Add New Application Password**.
+4. Copy the generated password — you will not see it again.
+
+The user needs at least `read` for inventory tools and `edit_posts` / `upload_files` / `manage_options` for write tools.
+
+### Step 5: Configure Cursor MCP
+
+Add a custom MCP server pointing at this plugin's endpoint:
+
+```json
+{
+  "mcpServers": {
+    "wordpress-zanini-site": {
+      "url": "https://YOUR-SITE.com/wp-json/zanini-site/mcp",
+      "headers": {
+        "Authorization": "Basic BASE64_ENCODED_USER_AND_APP_PASSWORD"
+      }
+    }
+  }
+}
+```
+
+Replace `YOUR-SITE.com` and use Base64 of `username:application_password`.
+
+Keep your existing default WordPress MCP server if you still need Jetpack Forms tools.
+
+### Step 6: Approve an audit finding
+
+Before any **write** tool runs, the site owner must approve finding IDs from the optimization audit.
+
+**Option A — Admin UI**
+
+1. Go to **Settings → Zanini Site Abilities**.
+2. Enter a finding ID (e.g. `perf-mixed-content-69`).
+3. Click **Approve Finding**.
+
+**Option B — MCP tool**
+
+Use `zanini-site-register-approved-findings` with a `references` array (requires `manage_options`).
+
+### Step 7: Verify tools and run a dry-run
+
+1. Restart Cursor (or reload MCP servers).
+2. Confirm `tools/list` includes 14 tools named `zanini-site-*` (e.g. `zanini-site-list-pages`).
+3. Invoke `zanini-site-list-pages` — expect **9** published pages on zaninisoftware.com.
+4. Invoke `zanini-site-fix-mixed-content` with `"dry_run": true`, an approved `finding_id`, and `page_id: 69`.
+5. Check the response for planned HTTP→HTTPS changes without live edits.
+
+## MCP Tools
+
+| MCP tool | Purpose |
+| -------- | ------- |
+| `zanini-site-list-pages` | Inventory published pages |
+| `zanini-site-list-posts` | Inventory published posts |
+| `zanini-site-list-referenced-media` | Referenced media metadata |
+| `zanini-site-list-forms` | Embedded Spectra forms |
+| `zanini-site-fix-mixed-content` | HTTP → HTTPS in content |
+| `zanini-site-update-alt-text` | Image alt attributes |
+| `zanini-site-fix-page-title` | Title-only fixes |
+| `zanini-site-cleanup-homepage-urls` | Homepage raw URL cleanup |
+| `zanini-site-optimize-image` | Server-side resize/compress |
+| `zanini-site-assign-featured-image` | Post featured image |
+| `zanini-site-convert-image-format` | PNG → WebP/JPEG |
+| `zanini-site-update-media-references` | Swap media IDs in content |
+| `zanini-site-register-approved-findings` | Approve finding/batch IDs |
+| `zanini-site-query-change-log` | Query remediation log |
+
+See [docs/ability-audit-map.md](docs/ability-audit-map.md) for audit finding traceability.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| ------- | ------------- |
+| MCP endpoint returns **404** | Plugin and MCP Adapter active; visit **Settings → Permalinks** and save |
+| **`approval_required`** on writes | Finding ID approved in **Settings → Zanini Site Abilities** |
+| **`permission_denied`** | Application Password user has required capability |
+| Abilities missing | WordPress version is **6.9+** |
+| Tools not in `tools/list` | Custom server URL is `/wp-json/zanini-site/mcp` (not the default server) |
+
+## Development
+
+```bash
+cd zanini-site-abilities
+composer install
+composer test
+```
+
+Optional: `composer install` generates `vendor/autoload.php`. Without Composer, the plugin falls back to `includes/autoload.php`.
+
+## License
+
+GPL-2.0-or-later

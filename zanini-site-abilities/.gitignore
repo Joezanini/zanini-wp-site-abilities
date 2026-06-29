@@ -1,0 +1,12 @@
+/vendor/
+/.phpunit.cache/
+/.env
+/.env.*
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.tmp
+composer.lock

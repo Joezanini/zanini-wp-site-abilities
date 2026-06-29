@@ -1,0 +1,25 @@
+{
+  "name": "zaninisoftware/zanini-site-abilities",
+  "description": "WordPress site-management abilities for AI agents (Abilities API + MCP)",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "php": ">=8.1"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^10.5"
+  },
+  "autoload": {
+    "psr-4": {
+      "ZaniniSiteAbilities\\": "includes/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "ZaniniSiteAbilities\\Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "test": "phpunit"
+  }
+}
