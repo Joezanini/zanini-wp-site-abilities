@@ -58,6 +58,7 @@ use ZaniniSiteAbilities\Abilities\Taxonomies\DeleteTerm;
 use ZaniniSiteAbilities\Abilities\Taxonomies\ListTerms;
 use ZaniniSiteAbilities\Abilities\Taxonomies\RemovePostTerms;
 use ZaniniSiteAbilities\Abilities\Taxonomies\UpdateTerm;
+use ZaniniSiteAbilities\Mcp\ExposureFilter;
 use ZaniniSiteAbilities\Mcp\ProxyRegistry;
 
 final class Registry {
@@ -124,6 +125,15 @@ final class Registry {
 	 */
 	public static function ability_names(): array {
 		return array_merge( self::native_ability_names(), ProxyRegistry::proxy_names() );
+	}
+
+	/**
+	 * Ability names exposed via MCP (adapter meta + custom server tools).
+	 *
+	 * @return array<int, string>
+	 */
+	public static function mcp_public_ability_names(): array {
+		return ExposureFilter::filter_names( self::ability_names() );
 	}
 
 	public static function register_hooks(): void {

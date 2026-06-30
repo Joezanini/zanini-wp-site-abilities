@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace ZaniniSiteAbilities\Abilities;
 
+use ZaniniSiteAbilities\Support\McpMeta;
+
 final class AbilityRegistrar {
 
 	/**
@@ -18,6 +20,9 @@ final class AbilityRegistrar {
 		if ( ! function_exists( 'wp_register_ability' ) ) {
 			return;
 		}
+
+		$meta = isset( $args['meta'] ) && is_array( $args['meta'] ) ? $args['meta'] : array();
+		$args['meta'] = McpMeta::merge_into( $name, $meta, $args );
 
 		wp_register_ability( $name, $args );
 	}

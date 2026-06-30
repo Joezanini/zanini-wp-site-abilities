@@ -2,15 +2,19 @@
 
 WordPress plugin that registers site-management **abilities** (WordPress 6.9 [Abilities API](https://make.wordpress.org/core/2025/11/10/abilities-api-in-wordpress-6-9/)) and exposes them as MCP tools for AI agents to administer zaninisoftware.com and remediate audit findings.
 
+**v2.0.1** fixes MCP Adapter exposure (`meta.mcp.public` on all `zanini-site/*` abilities) and documents direct vs adapter transport parity for multi-site deployments (e.g. livingwatershop.net + WooCommerce).
+
 **v2.0** adds content lifecycle, media library, taxonomies, navigation, allowlisted settings, operation tokens, Jetpack Forms proxies, and administration tools (~57 MCP tools on `zanini-site-mcp`).
 
 ## Prerequisites
 
 - WordPress **6.9+** (Abilities API in core)
 - PHP **8.1+**
-- [MCP Adapter](https://github.com/WordPress/mcp-adapter) plugin installed and active
+- [MCP Adapter](https://github.com/WordPress/mcp-adapter) plugin **≥ 0.5.0** installed and active
 - WordPress **Application Password** for the agent user (`edit_posts`, `upload_files`, `manage_options` as needed)
 - Audit baseline from site optimization feature (`audit-findings.json`)
+
+See [docs/mcp-connection-guide.md](docs/mcp-connection-guide.md) for direct vs adapter Cursor configuration (WooCommerce sites). Acceptance procedures: [specs quickstart](https://github.com/Joezanini/zaninisoftware_website/blob/main/specs/007-livingwater-mcp-parity/quickstart.md).
 
 ## Table of Contents
 
@@ -62,7 +66,7 @@ The user needs at least `read` for inventory tools and `edit_posts` / `upload_fi
 
 ### Step 5: Configure Cursor MCP
 
-Add a custom MCP server pointing at this plugin's endpoint:
+**Direct transport** (full `tools/list` on `zanini-site-mcp`):
 
 ```json
 {
@@ -77,9 +81,22 @@ Add a custom MCP server pointing at this plugin's endpoint:
 }
 ```
 
-Replace `YOUR-SITE.com` and use Base64 of `username:application_password`.
+**Adapter transport** (WooCommerce + `discover-abilities` meta-tools; requires v2.0.1+ for `zanini-site/*`):
 
-Keep your existing default WordPress MCP server only until Jetpack proxy tools are verified on `zanini-site-mcp`.
+```json
+{
+  "mcpServers": {
+    "wordpress-http-custom": {
+      "url": "https://YOUR-SITE.com/wp-json/mcp/mcp-adapter-default-server",
+      "headers": {
+        "Authorization": "Basic BASE64_ENCODED_USER_AND_APP_PASSWORD"
+      }
+    }
+  }
+}
+```
+
+WooCommerce sites may configure **both** servers. See [docs/mcp-connection-guide.md](docs/mcp-connection-guide.md).
 
 ### Step 6: Approve writes (findings or operation tokens)
 
@@ -144,7 +161,9 @@ See [docs/ability-audit-map.md](docs/ability-audit-map.md) for audit finding tra
 | **`approval_required`** on writes | Finding ID approved in **Settings → Zanini Site Abilities** |
 | **`permission_denied`** | Application Password user has required capability |
 | Abilities missing | WordPress version is **6.9+** |
-| Tools not in `tools/list` | Custom server URL is `/wp-json/zanini-site/mcp` (not the default server) |
+| **`mcp.public!=true`** on adapter execute | Upgrade to **v2.0.1+** (sets `meta.mcp.public` on all abilities) |
+| **SSE streaming not implemented** (direct URL) | Upgrade mcp-adapter ≥ 0.5.0; see [docs/transport-diagnostic.md](docs/transport-diagnostic.md) |
+| Only WooCommerce in adapter discover | Upgrade Zanini Site Abilities to **v2.0.1+** |
 
 ## Development
 

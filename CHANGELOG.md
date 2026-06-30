@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.1] - 2026-06-29
+
+### Fixed
+
+- Set `meta.mcp.public => true` on all `zanini-site/*` abilities via `McpMeta` helper so MCP Adapter `discover-abilities` / `execute-ability` works alongside WooCommerce abilities (livingwatershop.net parity).
+- Synchronize custom MCP server `$tools` list with MCP-public abilities via `Registry::mcp_public_ability_names()`.
+
+### Added
+
+- Filter hook `zanini_site_mcp_exposure` to optionally restrict MCP visibility (adapter + direct server).
+- `docs/mcp-connection-guide.md` and `docs/transport-diagnostic.md` for operator setup and site divergence investigation.
+- Admin notice when mcp-adapter version is below 0.5.0.
+- PHPUnit: `McpMetaTest`, `ExposureFilterTest`, `McpServerRegistrationTest`.
+
 ## [2.0.0] - 2026-06-29
 
 ### Added

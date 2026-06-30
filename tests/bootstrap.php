@@ -55,3 +55,35 @@ if ( ! function_exists( 'current_user_can' ) ) {
 		return true;
 	}
 }
+
+/** @var array<string, array<int, array{0: callable, 1: int, 2: int}>> */
+$GLOBALS['zanini_test_filters'] = $GLOBALS['zanini_test_filters'] ?? array();
+
+if ( ! function_exists( 'add_filter' ) ) {
+	function add_filter( string $hook, callable $callback, int $priority = 10, int $accepted_args = 1 ): true {
+		$GLOBALS['zanini_test_filters'][ $hook ][] = array( $callback, $priority, $accepted_args );
+		return true;
+	}
+}
+
+if ( ! function_exists( 'apply_filters' ) ) {
+	function apply_filters( string $hook, mixed $value, mixed ...$args ): mixed {
+		if ( empty( $GLOBALS['zanini_test_filters'][ $hook ] ) ) {
+			return $value;
+		}
+
+		foreach ( $GLOBALS['zanini_test_filters'][ $hook ] as $filter ) {
+			$callback      = $filter[0];
+			$accepted_args = $filter[2];
+			$value         = $callback( $value, ...array_slice( $args, 0, max( 0, $accepted_args - 1 ) ) );
+		}
+
+		return $value;
+	}
+}
+
+if ( ! function_exists( 'remove_all_filters' ) ) {
+	function remove_all_filters( string $hook ): void {
+		unset( $GLOBALS['zanini_test_filters'][ $hook ] );
+	}
+}
