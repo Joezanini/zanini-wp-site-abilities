@@ -63,6 +63,13 @@ final class SettingsPage {
 				$registry->revoke( $reference_id );
 			}
 		}
+
+		if ( 'revoke_token' === $action ) {
+			$token_id = sanitize_text_field( wp_unslash( (string) ( $_POST['token_id'] ?? '' ) ) );
+			if ( $token_id !== '' ) {
+				$registry->revoke_operation_token( $token_id );
+			}
+		}
 	}
 
 	public static function render(): void {
@@ -72,6 +79,7 @@ final class SettingsPage {
 
 		$registry   = new ApprovalRegistry();
 		$references = $registry->all();
+		$tokens     = $registry->all_tokens();
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Zanini Site Abilities', 'zanini-site-abilities' ); ?></h1>
@@ -116,6 +124,46 @@ final class SettingsPage {
 									<input type="hidden" name="reference_id" value="<?php echo esc_attr( (string) ( $reference['reference_id'] ?? '' ) ); ?>" />
 									<?php submit_button( __( 'Revoke', 'zanini-site-abilities' ), 'delete small', 'submit', false ); ?>
 								</form>
+							</td>
+						</tr>
+					<?php endforeach; ?>
+				<?php endif; ?>
+				</tbody>
+			</table>
+
+			<h2><?php esc_html_e( 'Operation Tokens', 'zanini-site-abilities' ); ?></h2>
+			<p><?php esc_html_e( 'Single-use tokens for admin write abilities. Revoke unused tokens here.', 'zanini-site-abilities' ); ?></p>
+			<table class="widefat">
+				<thead>
+					<tr>
+						<th><?php esc_html_e( 'Token ID', 'zanini-site-abilities' ); ?></th>
+						<th><?php esc_html_e( 'Scope', 'zanini-site-abilities' ); ?></th>
+						<th><?php esc_html_e( 'Expires', 'zanini-site-abilities' ); ?></th>
+						<th><?php esc_html_e( 'Used', 'zanini-site-abilities' ); ?></th>
+						<th><?php esc_html_e( 'Actions', 'zanini-site-abilities' ); ?></th>
+					</tr>
+				</thead>
+				<tbody>
+				<?php if ( empty( $tokens ) ) : ?>
+					<tr><td colspan="5"><?php esc_html_e( 'No operation tokens issued.', 'zanini-site-abilities' ); ?></td></tr>
+				<?php else : ?>
+					<?php foreach ( $tokens as $token ) : ?>
+						<tr>
+							<td><?php echo esc_html( (string) ( $token['token_id'] ?? '' ) ); ?></td>
+							<td><?php echo esc_html( (string) ( $token['scope'] ?? '' ) ); ?></td>
+							<td><?php echo esc_html( (string) ( $token['expires_at'] ?? '' ) ); ?></td>
+							<td><?php echo esc_html( (string) ( $token['used_at'] ?? '—' ) ); ?></td>
+							<td>
+								<?php if ( empty( $token['used_at'] ) ) : ?>
+								<form method="post" style="display:inline;">
+									<?php wp_nonce_field( 'zanini_site_abilities_settings' ); ?>
+									<input type="hidden" name="zanini_site_abilities_action" value="revoke_token" />
+									<input type="hidden" name="token_id" value="<?php echo esc_attr( (string) ( $token['token_id'] ?? '' ) ); ?>" />
+									<?php submit_button( __( 'Revoke', 'zanini-site-abilities' ), 'delete small', 'submit', false ); ?>
+								</form>
+								<?php else : ?>
+									—
+								<?php endif; ?>
 							</td>
 						</tr>
 					<?php endforeach; ?>

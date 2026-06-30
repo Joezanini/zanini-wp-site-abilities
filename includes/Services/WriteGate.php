@@ -29,8 +29,17 @@ final class WriteGate {
 			);
 		}
 
-		$finding_id = isset( $input['finding_id'] ) ? (string) $input['finding_id'] : '';
-		$batch_id   = isset( $input['batch_id'] ) ? (string) $input['batch_id'] : '';
+		$finding_id      = isset( $input['finding_id'] ) ? (string) $input['finding_id'] : '';
+		$batch_id        = isset( $input['batch_id'] ) ? (string) $input['batch_id'] : '';
+		$operation_token = isset( $input['operation_token'] ) ? (string) $input['operation_token'] : '';
+
+		if ( '' !== $operation_token ) {
+			return new \WP_Error(
+				'approval_required',
+				__( 'operation_token is not accepted for remediation writes. Use finding_id or batch_id.', 'zanini-site-abilities' ),
+				array( 'status' => 403 )
+			);
+		}
 
 		if ( '' === $finding_id && '' === $batch_id ) {
 			return new \WP_Error(

@@ -38,7 +38,7 @@ final class Server {
 			'zanini-site',
 			'mcp',
 			'Zanini Site Management',
-			'Agent tools for zaninisoftware.com content and media remediation',
+			'Agent tools for zaninisoftware.com site administration and audit remediation',
 			ZANINI_SITE_ABILITIES_VERSION,
 			array( $transport ),
 			$error_handler,

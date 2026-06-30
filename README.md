@@ -1,6 +1,8 @@
 # Zanini Site Abilities
 
-WordPress plugin that registers site-management **abilities** (WordPress 6.9 [Abilities API](https://make.wordpress.org/core/2025/11/10/abilities-api-in-wordpress-6-9/)) and exposes them as MCP tools for AI agents to inventory and remediate zaninisoftware.com audit findings.
+WordPress plugin that registers site-management **abilities** (WordPress 6.9 [Abilities API](https://make.wordpress.org/core/2025/11/10/abilities-api-in-wordpress-6-9/)) and exposes them as MCP tools for AI agents to administer zaninisoftware.com and remediate audit findings.
+
+**v2.0** adds content lifecycle, media library, taxonomies, navigation, allowlisted settings, operation tokens, Jetpack Forms proxies, and administration tools (~57 MCP tools on `zanini-site-mcp`).
 
 ## Prerequisites
 
@@ -77,48 +79,60 @@ Add a custom MCP server pointing at this plugin's endpoint:
 
 Replace `YOUR-SITE.com` and use Base64 of `username:application_password`.
 
-Keep your existing default WordPress MCP server if you still need Jetpack Forms tools.
+Keep your existing default WordPress MCP server only until Jetpack proxy tools are verified on `zanini-site-mcp`.
 
-### Step 6: Approve an audit finding
+### Step 6: Approve writes (findings or operation tokens)
 
-Before any **write** tool runs, the site owner must approve finding IDs from the optimization audit.
+Before any **write** tool runs, the site owner must provide approval:
 
-**Option A — Admin UI**
+- **v1 remediation**: `finding_id` or `batch_id` (approved in admin UI or via MCP)
+- **v2 admin writes**: exactly one of `finding_id`, `batch_id`, or `operation_token`
+
+**Option A — Admin UI (findings)**
 
 1. Go to **Settings → Zanini Site Abilities**.
 2. Enter a finding ID (e.g. `perf-mixed-content-69`).
 3. Click **Approve Finding**.
 
-**Option B — MCP tool**
+Revoke unused **operation tokens** from the same settings page.
 
-Use `zanini-site-register-approved-findings` with a `references` array (requires `manage_options`).
+**Option B — MCP tools**
+
+- `zanini-site-register-approved-findings` — audit finding/batch IDs
+- `zanini-site-register-operation-token` — single-use admin write tokens
 
 ### Step 7: Verify tools and run a dry-run
 
 1. Restart Cursor (or reload MCP servers).
-2. Confirm `tools/list` includes 14 tools named `zanini-site-*` (e.g. `zanini-site-list-pages`).
-3. Invoke `zanini-site-list-pages` — expect **9** published pages on zaninisoftware.com.
+2. Confirm `tools/list` includes v2 tools (e.g. `zanini-site-create-post`, `zanini-site-jetpack-list-forms`).
+3. Invoke `zanini-site-list-pages` — expect published pages on zaninisoftware.com.
 4. Invoke `zanini-site-fix-mixed-content` with `"dry_run": true`, an approved `finding_id`, and `page_id: 69`.
 5. Check the response for planned HTTP→HTTPS changes without live edits.
 
+### Step 8: Verify capability matrix (optional)
+
+```bash
+wp zanini-site matrix verify --format=json
+```
+
+See [docs/admin-capability-matrix.md](docs/admin-capability-matrix.md).
+
 ## MCP Tools
 
-| MCP tool | Purpose |
-| -------- | ------- |
-| `zanini-site-list-pages` | Inventory published pages |
-| `zanini-site-list-posts` | Inventory published posts |
-| `zanini-site-list-referenced-media` | Referenced media metadata |
-| `zanini-site-list-forms` | Embedded Spectra forms |
-| `zanini-site-fix-mixed-content` | HTTP → HTTPS in content |
-| `zanini-site-update-alt-text` | Image alt attributes |
-| `zanini-site-fix-page-title` | Title-only fixes |
-| `zanini-site-cleanup-homepage-urls` | Homepage raw URL cleanup |
-| `zanini-site-optimize-image` | Server-side resize/compress |
-| `zanini-site-assign-featured-image` | Post featured image |
-| `zanini-site-convert-image-format` | PNG → WebP/JPEG |
-| `zanini-site-update-media-references` | Swap media IDs in content |
-| `zanini-site-register-approved-findings` | Approve finding/batch IDs |
-| `zanini-site-query-change-log` | Query remediation log |
+v2 exposes ~57 tools on `zanini-site-mcp` (14 v1 remediation + v2 admin + 8 Jetpack proxies). Highlights:
+
+| Category | Example tools |
+| -------- | ------------- |
+| Inventory / remediation (v1) | `zanini-site-list-pages`, `zanini-site-fix-mixed-content` |
+| Content lifecycle | `zanini-site-get-page`, `zanini-site-create-post`, `zanini-site-update-page` |
+| Media library | `zanini-site-search-media`, `zanini-site-upload-media` |
+| Taxonomies / navigation | `zanini-site-list-terms`, `zanini-site-manage-menu-items` |
+| Settings | `zanini-site-get-settings`, `zanini-site-update-settings` |
+| Governance | `zanini-site-register-operation-token`, `zanini-site-introspect-capabilities` |
+| Jetpack proxy | `zanini-site-jetpack-list-forms`, `zanini-site-jetpack-get-responses` |
+| Administration (v2.1) | `zanini-site-list-plugins`, `zanini-site-moderate-comment` |
+
+Full contract: [ability-registry-v2](https://github.com/Joezanini/zaninisoftware_website/blob/main/specs/005-mcp-admin-coverage/contracts/ability-registry-v2.md) (specs repo).
 
 See [docs/ability-audit-map.md](docs/ability-audit-map.md) for audit finding traceability.
 

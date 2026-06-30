@@ -3,7 +3,7 @@
  * Plugin Name:       Zanini Site Abilities
  * Plugin URI:        https://github.com/Joezanini/zanini-wp-site-abilities
  * Description:       Site-management abilities for AI agents via WordPress Abilities API and MCP.
- * Version:           1.0.1
+ * Version:           2.0.0
  * Requires at least: 6.9
  * Requires PHP:      8.1
  * Author:            Zanini Software
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ZANINI_SITE_ABILITIES_VERSION', '1.0.1' );
+define( 'ZANINI_SITE_ABILITIES_VERSION', '2.0.0' );
 define( 'ZANINI_SITE_ABILITIES_FILE', __FILE__ );
 define( 'ZANINI_SITE_ABILITIES_PATH', plugin_dir_path( __FILE__ ) );
 

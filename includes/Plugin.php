@@ -11,6 +11,7 @@ namespace ZaniniSiteAbilities;
 
 use ZaniniSiteAbilities\Abilities\Registry;
 use ZaniniSiteAbilities\Admin\SettingsPage;
+use ZaniniSiteAbilities\Database\ChangeLogMigration_v2;
 use ZaniniSiteAbilities\Database\ChangeLogTable;
 use ZaniniSiteAbilities\Mcp\Server;
 
@@ -44,6 +45,8 @@ final class Plugin {
 		}
 
 		ChangeLogTable::install();
+		ChangeLogMigration_v2::migrate();
+		update_option( 'zanini_site_abilities_version', ZANINI_SITE_ABILITIES_VERSION, false );
 	}
 
 	public function deactivate(): void {
@@ -66,6 +69,12 @@ final class Plugin {
 		Registry::register_hooks();
 		Server::register_hooks();
 
+		$this->maybe_upgrade();
+
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			\WP_CLI::add_command( 'zanini-site matrix', \ZaniniSiteAbilities\Cli\MatrixCommand::class );
+		}
+
 		if ( is_admin() ) {
 			SettingsPage::register_hooks();
 		}
@@ -87,5 +96,17 @@ final class Plugin {
 		}
 
 		return true;
+	}
+
+	private function maybe_upgrade(): void {
+		$installed = (string) get_option( 'zanini_site_abilities_version', '1.0.0' );
+
+		if ( version_compare( $installed, '2.0.0', '<' ) ) {
+			ChangeLogMigration_v2::migrate();
+		}
+
+		if ( version_compare( $installed, ZANINI_SITE_ABILITIES_VERSION, '<' ) ) {
+			update_option( 'zanini_site_abilities_version', ZANINI_SITE_ABILITIES_VERSION, false );
+		}
 	}
 }

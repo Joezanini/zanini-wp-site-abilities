@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.0] - 2026-06-29
+
+### Added
+
+- v2.0 admin coverage: content lifecycle (9), media library (4), taxonomies (6), navigation (5), settings (2)
+- Hybrid governance: operation tokens (`zanini_site_operation_tokens`) alongside finding/batch approval
+- Governance abilities: `register-operation-token`, `introspect-capabilities`
+- Jetpack Forms proxy tools (8) on `zanini-site-mcp`
+- v2.1 administration abilities: plugins, theme update, users, comment moderation
+- `AdminWriteGate`, `BlockMarkupValidator`, `ConflictDetector`, `SettingsAllowlist`
+- Change log v2 migration (`operation_token_id`, `operation_type` columns)
+- WP-CLI: `wp zanini-site matrix verify`
+- Capability matrix docs and generator
+- Admin settings page: operation token display/revoke
+
+### Changed
+
+- MCP server description updated for site administration scope
+- `Registry::ability_names()` now includes native + proxy tools (~57 total)
+- Remediation writes reject `operation_token` (finding/batch only)
+
 ## [1.0.1] - 2026-06-29
 
 ### Fixed

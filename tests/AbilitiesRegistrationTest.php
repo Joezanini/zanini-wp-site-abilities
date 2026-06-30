@@ -12,11 +12,13 @@ use ZaniniSiteAbilities\Abilities\Registry;
 
 final class AbilitiesRegistrationTest extends TestCase {
 
-	public function test_registry_lists_fourteen_abilities(): void {
+	public function test_registry_lists_fifty_seven_abilities(): void {
 		$names = Registry::ability_names();
-		$this->assertCount( 14, $names );
+		$this->assertCount( 57, $names );
 		$this->assertContains( 'zanini-site/list-pages', $names );
 		$this->assertContains( 'zanini-site/fix-mixed-content', $names );
+		$this->assertContains( 'zanini-site/create-post', $names );
+		$this->assertContains( 'zanini-site/jetpack-list-forms', $names );
 	}
 
 	public function test_mcp_tool_name_sanitization_pattern(): void {

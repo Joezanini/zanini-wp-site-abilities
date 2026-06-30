@@ -22,19 +22,21 @@ final class ChangeLogService {
 		$wpdb->insert(
 			ChangeLogTable::table_name(),
 			array(
-				'finding_id'       => $data['finding_id'] ?? null,
-				'batch_id'         => $data['batch_id'] ?? null,
-				'ability_name'     => $data['ability_name'],
-				'resource_type'    => $data['resource_type'],
-				'resource_id'      => $data['resource_id'],
-				'status'           => $data['status'],
-				'before_summary'   => $data['before_summary'],
-				'after_summary'    => $data['after_summary'] ?? null,
-				'error_message'    => $data['error_message'] ?? null,
-				'operator_user_id' => $data['operator_user_id'] ?? get_current_user_id(),
-				'created_at'       => gmdate( 'Y-m-d H:i:s' ),
+				'finding_id'         => $data['finding_id'] ?? null,
+				'batch_id'           => $data['batch_id'] ?? null,
+				'operation_token_id' => $data['operation_token_id'] ?? null,
+				'operation_type'     => $data['operation_type'] ?? null,
+				'ability_name'       => $data['ability_name'],
+				'resource_type'      => $data['resource_type'],
+				'resource_id'        => $data['resource_id'],
+				'status'             => $data['status'],
+				'before_summary'     => $data['before_summary'],
+				'after_summary'      => $data['after_summary'] ?? null,
+				'error_message'      => $data['error_message'] ?? null,
+				'operator_user_id'   => $data['operator_user_id'] ?? get_current_user_id(),
+				'created_at'         => gmdate( 'Y-m-d H:i:s' ),
 			),
-			array( '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%d', '%s' )
+			array( '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%d', '%s' )
 		);
 
 		return (int) $wpdb->insert_id;
